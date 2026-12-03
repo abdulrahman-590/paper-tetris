@@ -1,8 +1,7 @@
-import { Assets, Container, Graphics, Sprite } from "pixi.js";
+import { Assets, Container, Sprite } from "pixi.js";
 import { ASSETS } from "../config/assets";
 import type { Tetromino } from "./Tetromino";
 import { animateLineClear, createBlockSprite } from "../utils/Util";
-import gsap from "gsap";
 import { SOUND_MANAGER } from "../main";
 
 
@@ -11,8 +10,7 @@ export class Grid extends Container {
   readonly GRID_COL: number = 10;
   readonly GRID_ROW: number = 20;
   CELL_SIZE: number = 0;
-  gridArray = [];
-  pauseOverlay;
+  gridArray: (Container | 0)[][] = [];
 
   constructor(gridwidth: number, gridHeight: number) {
     super();
@@ -40,7 +38,7 @@ export class Grid extends Container {
   }
 
   async clearFulllRows() {
-    let blocksToClear = []
+    let blocksToClear: { view: Container; col: number }[] = []
 
     for (let row = 19; row >= 0; row--) {
 
@@ -49,7 +47,9 @@ export class Grid extends Container {
       if (isFull) {
         for (let col = 0; col < 10; col++) {
           let view = this.gridArray[row][col]
-          blocksToClear.push({ view: view, col: col })
+          if (view !== 0) {
+            blocksToClear.push({ view: view, col: col })
+          }
         }
         this.gridArray.splice(row, 1)
         this.gridArray.unshift(Array(this.GRID_COL).fill(0))
@@ -69,7 +69,7 @@ export class Grid extends Container {
 
   }
 
-  showGhostPiece(block: Tetromino) {
+  showGhostPiece(_block: Tetromino) {
 
 
   }
@@ -108,12 +108,12 @@ export class Grid extends Container {
   draw() {
     for (let row = 0; row < 20; row++) {
       for (let col = 0; col < 10; col++) {
-        if (this.gridArray[row][col] == 0) {
+        const block = this.gridArray[row][col]
+        if (block === 0) {
           continue
         }
         else {
           // gridArray stores container view isntead of 1s
-          const block = this.gridArray[row][col]
           block.x = col * this.CELL_SIZE
           block.y = row * this.CELL_SIZE
           this.addChild(block)

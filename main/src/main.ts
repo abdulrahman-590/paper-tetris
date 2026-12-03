@@ -41,7 +41,6 @@ let gameSettings: SettingsState = {
 };
 
 let activeSettingsModal: SettingsModal | null = null;
-let isInGame = false;
 
 async function openSettingsModal(onClose: () => void) {
     if (isTransitioning || activeSettingsModal) return;
@@ -71,7 +70,6 @@ async function openSettingsModal(onClose: () => void) {
 menu.on("play", async () => {
     if (isTransitioning) return;
     isTransitioning = true;
-    isInGame = true;
     if (SOUND_MANAGER.musicOn) SOUND_MANAGER.playMusic();
 
     const gameScreen = new Game()
@@ -107,7 +105,6 @@ menu.on("play", async () => {
     gameScreen.on("menu", async () => {
         SOUND_MANAGER.stopMusic()
         menu.setHighestScore(SCORE_MANAGER.getHighestScore())
-        isInGame = false;
         if (isTransitioning) return;
         app.ticker.remove(tick)
 
