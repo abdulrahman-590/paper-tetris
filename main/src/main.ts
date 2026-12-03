@@ -1,5 +1,6 @@
 import { Application, Ticker } from "pixi.js";
 import { Menu } from "./scenes/Menu";
+import { LoadingScreen } from "./scenes/LoadingScreen";
 import { load_assets } from "./config/assets";
 import { Game } from "./scenes/Game";
 import { playTetrisBlockWipeTransition } from "./animations/TetrisBlockWipeTransition";
@@ -10,27 +11,36 @@ import { ScoreManager } from "./game/ScoreManager";
 const WINDOW_WIDTH = window.innerWidth;
 const WINDOW_HEIGHT = window.innerHeight;
 
-
-await load_assets();
-
 export const SOUND_MANAGER = new SoundManager()
 export const SCORE_MANAGER = new ScoreManager()
-
-const menu = new Menu();
-menu.setHighestScore(SCORE_MANAGER.getHighestScore())
 
 const app = new Application()
 await app.init({
     width: WINDOW_WIDTH,
     height: WINDOW_HEIGHT,
-    backgroundColor: "#fff",
+    backgroundColor: "#faf9f5",
     resizeTo: window,
     resolution: window.devicePixelRatio,
     autoDensity: true,
     antialias: true,
 })
 document.body.appendChild(app.canvas)
-app.stage.addChild(menu)
+
+// Show loading screen immediately while assets download
+const loadingScreen = new LoadingScreen();
+app.stage.addChild(loadingScreen);
+
+await load_assets((progress) => {
+    loadingScreen.setProgress(progress);
+});
+
+const menu = new Menu();
+menu.setHighestScore(SCORE_MANAGER.getHighestScore())
+app.stage.addChildAt(menu, 0);
+
+await loadingScreen.fadeOut();
+app.stage.removeChild(loadingScreen);
+loadingScreen.destroy({ children: true });
 
 let isTransitioning = false;
 

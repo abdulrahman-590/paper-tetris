@@ -82,6 +82,16 @@ export const {
 // Array of all asset paths for batch preloading (deduplicated)
 export const ALL_ASSETS: readonly AssetPath[] = Array.from(new Set(Object.values(ASSETS)));
 
-export async function load_assets(){
-    await Promise.all(ALL_ASSETS.map(asset => Assets.load(asset)))
+export async function load_assets(onProgress?: (progress: number) => void) {
+    let loaded = 0;
+    const total = ALL_ASSETS.length;
+    onProgress?.(0);
+
+    await Promise.all(
+        ALL_ASSETS.map(async (asset) => {
+            await Assets.load(asset);
+            loaded++;
+            onProgress?.(loaded / total);
+        })
+    );
 }
