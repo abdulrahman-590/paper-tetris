@@ -1,12 +1,13 @@
 import { Container, Rectangle, Sprite, Texture } from "pixi.js";
 import gsap from "gsap";
+import { SOUND_MANAGER } from "../main";
 
 export class HoverScaleButton extends Container {
     sprite: Sprite;
     inner: Container;
     onClick?: (event?: any) => void;
 
-    constructor(sprite: Sprite, onClick?: (event?: any) => void) {
+    constructor(sprite: Sprite, onClick?: (event?: any) => void, playSound: boolean = true) {
         super();
         this.sprite = sprite;
         this.onClick = onClick;
@@ -14,13 +15,13 @@ export class HoverScaleButton extends Container {
         this.eventMode = "static";
         this.cursor = "pointer";
 
-        // Read size from layout config if it exists, or from sprite dimensions
+        // Read size from layout config if it exists, or from sprite dimensions (default 90x90)
         const layoutStyle = (sprite as any).layout?.style;
-        const rawW = layoutStyle?.width ?? ((sprite.width > 200 || sprite.width === 0) ? 65 : sprite.width);
-        const rawH = layoutStyle?.height ?? ((sprite.height > 200 || sprite.height === 0) ? 65 : sprite.height);
+        const rawW = layoutStyle?.width ?? ((sprite.width > 200 || sprite.width === 0) ? 90 : sprite.width);
+        const rawH = layoutStyle?.height ?? ((sprite.height > 200 || sprite.height === 0) ? 90 : sprite.height);
 
-        const w = typeof rawW === "number" ? rawW : parseFloat(rawW) || 65;
-        const h = typeof rawH === "number" ? rawH : parseFloat(rawH) || 65;
+        const w = typeof rawW === "number" ? rawW : parseFloat(rawW) || 90;
+        const h = typeof rawH === "number" ? rawH : parseFloat(rawH) || 90;
 
         // Disconnect layout management from the child sprite to avoid double-scaling by @pixi/layout
         (this.sprite as any).layout = null;
@@ -80,6 +81,9 @@ export class HoverScaleButton extends Container {
                 ease: "back.out(2)",
                 overwrite: "auto",
             });
+            if (playSound) {
+                SOUND_MANAGER.playButtonEffect();
+            }
             if (this.onClick) {
                 this.onClick(event);
             }

@@ -1,5 +1,5 @@
 import { LayoutContainer } from "@pixi/layout/components";
-import { ASSETS } from "./assets";
+import { ASSETS } from "../config/assets";
 import { Modal } from "./Modal";
 import { Assets, Container, Graphics, Text } from "pixi.js";
 import { GameSprite } from "./GameSprite";
@@ -75,22 +75,18 @@ export class GameOverModal extends Modal{
         const buttonView = new LayoutContainer()
         buttonView.layout = {
             width: modalWidth,
-            height: 70,
+            height: 95,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
             gap: 30
         }
 
-        const resetSprite = new GameSprite(Assets.get(ASSETS.RESET))
-        resetSprite.setSize(65, 65)
-        const resetButton = new HoverScaleButton(resetSprite, () => {
+        const resetButton = new HoverScaleButton(new GameSprite(Assets.get(ASSETS.RESET)), () => {
             if (this.onReset) this.onReset()
         })
 
-        const homeSprite = new GameSprite(Assets.get(ASSETS.HOME))
-        homeSprite.setSize(65, 65)
-        const homeButton = new HoverScaleButton(homeSprite, () => {
+        const homeButton = new HoverScaleButton(new GameSprite(Assets.get(ASSETS.HOME)), () => {
             if (this.onHome) this.onHome()
         })
 
@@ -98,7 +94,7 @@ export class GameOverModal extends Modal{
 
         parentView.addChild(gameOverBanner, scoreWrapper, buttonView)
 
-        this.getChildAt(1).addChild(parentView)
+        this.content.addChild(parentView)
 
     }
 

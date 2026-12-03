@@ -1,5 +1,6 @@
 import {Assets, Container, Graphics, Sprite } from "pixi.js";
 import type { Grid } from "./Grid";
+import gsap from "gsap";
 
 export class Tetromino extends Container{
     static cellSize: number;
@@ -8,6 +9,7 @@ export class Tetromino extends Container{
     color: string; 
     col: number = 3
     row: number = 0
+    blinkingAnim: gsap.core.Tween
     
     constructor(shape: number[][], color:string){
         super();
@@ -17,8 +19,19 @@ export class Tetromino extends Container{
         this.draw()
 
         this.pivot.set((3*Tetromino.cellSize)/2, (3*Tetromino.cellSize)/2)
+
+        this.blinkingAnim = gsap.to(this, {
+            alpha: 0.2,
+            duration: 0.5,
+            repeat: -1,
+            yoyo: true,
+            paused: true
+        })
         
     }
+
+    blink(){this.blinkingAnim.restart()}
+    stopBlinking(){this.blinkingAnim.pause(0)}
 
     draw(){
         for(const child of this.removeChildren()){
@@ -170,13 +183,6 @@ export class Tetromino extends Container{
             this.col +=1;
             this.x += Tetromino.cellSize;
 
-        }
-    }
-
-    hard_drop(){
-        let flag = 1;
-        while(flag == 1){
-            flag = this.move_down()
         }
     }
 

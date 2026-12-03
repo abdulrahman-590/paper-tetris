@@ -1,5 +1,6 @@
 import { Assets, Container, Sprite, Text } from "pixi.js";
-import { ASSETS } from "./assets";
+import { ASSETS } from "../config/assets";
+import { SOUND_MANAGER } from "../main";
 import gsap from "gsap";
 
 export interface MenuButton extends Sprite {
@@ -73,8 +74,11 @@ export class Menu extends Container {
         playBtn.baseScaleY = playBtn.scale.y;
 
         playBtn.on("pointerenter", () => {
-            this.selectedIndex = 0;
-            this.updateSelection(true);
+            if (this.selectedIndex !== 0) {
+                this.selectedIndex = 0;
+                this.updateSelection(true);
+                SOUND_MANAGER.playButtonEffect();
+            }
         });
         playBtn.on("pointerdown", () => {
             this.selectedIndex = 0;
@@ -93,8 +97,11 @@ export class Menu extends Container {
         settingsBtn.baseScaleY = settingsBtn.scale.y;
 
         settingsBtn.on("pointerenter", () => {
-            this.selectedIndex = 1;
-            this.updateSelection(true);
+            if (this.selectedIndex !== 1) {
+                this.selectedIndex = 1;
+                this.updateSelection(true);
+                SOUND_MANAGER.playButtonEffect();
+            }
         });
         settingsBtn.on("pointerdown", () => {
             this.selectedIndex = 1;
@@ -171,14 +178,16 @@ export class Menu extends Container {
 
         // 8. Keyboard Navigation
         this._keyListener = (event: KeyboardEvent) => {
-            if (!this.visible || !this.parent) return;
+            if (!this.visible || !this.parent || !this.interactiveChildren) return;
 
             if (event.key === "ArrowUp") {
                 this.selectedIndex = (this.selectedIndex - 1 + this.buttons.length) % this.buttons.length;
                 this.updateSelection(true);
+                SOUND_MANAGER.playButtonEffect();
             } else if (event.key === "ArrowDown") {
                 this.selectedIndex = (this.selectedIndex + 1) % this.buttons.length;
                 this.updateSelection(true);
+                SOUND_MANAGER.playButtonEffect();
             } else if (event.key === "Enter" || event.key === " ") {
                 this.activateSelected();
             }
@@ -224,6 +233,8 @@ export class Menu extends Container {
     activateSelected() {
         const selectedBtn = this.buttons[this.selectedIndex];
         if (!selectedBtn) return;
+
+        SOUND_MANAGER.playButtonEffect();
 
         // Click bounce animation before calling callback
         gsap.timeline()

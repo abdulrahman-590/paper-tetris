@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Sprite } from "pixi.js"
-import { ASSETS } from "./assets"
-import { Tetromino } from "./Tetromino"
+import { ASSETS } from "../config/assets"
+import { Tetromino } from "../game/Tetromino"
 import gsap from "gsap"
 
 // Fisher–Yates shuffle

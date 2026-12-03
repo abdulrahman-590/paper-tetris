@@ -29,6 +29,15 @@ export const ASSETS = {
   GAME_OVER: "/assets/gameOver.png",
   RESET: "/assets/resetButton.png",
   HOME: "/assets/homeButton.png",
+
+  // Crumpled Paper & Settings Modal Assets
+  CRUMPLE_1: "/assets/crumple_1.png",
+  CRUMPLE_2: "/assets/crumple_2.png",
+  CRUMPLE_3: "/assets/crumple_3.png",
+  CRUMPLE_4: "/assets/crumple_4.png",
+  CROSS_BTN: "/assets/cross_btn.png",
+  TOGGLE_ON: "/assets/toggle_on.png",
+  TOGGLE_OFF: "/assets/toggle_off.png",
   
   YELLOW_BLOCK: "/assets/blocks/yellow.png",
   RED_BLOCK: "/assets/blocks/red.png",
