@@ -28,7 +28,7 @@ export function shuffle_blocks(){
   return bag
 }
 
-export function calculateScore(rowsCleared:number, currentScore){
+export function calculateScore(rowsCleared:number, currentScore:number){
   let basePoints = 0
   switch(rowsCleared){
     case 1:
@@ -47,7 +47,7 @@ export function calculateScore(rowsCleared:number, currentScore){
   return currentScore + basePoints
 }
 
-export function createBlockSprite(color, cellSize){
+export function createBlockSprite(color:string, cellSize:number){
     const parentView = new Container();
     const blockSprite = new Sprite(Assets.get(color))
     const border = new Graphics();

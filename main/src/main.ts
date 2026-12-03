@@ -1,4 +1,4 @@
-import { Application } from "pixi.js";
+import { Application, Ticker } from "pixi.js";
 import { Menu } from "./scenes/Menu";
 import { load_assets } from "./config/assets";
 import { Game } from "./scenes/Game";
@@ -82,7 +82,7 @@ menu.on("play", async () => {
     isTransitioning = false;
 
     gameScreen.handleKeys()
-    const tick = (ticker) => gameScreen.gameLoop(ticker)
+    const tick = (ticker: Ticker) => gameScreen.gameLoop(ticker)
     app.ticker.add(tick)
 
     gameScreen.on("settings", async () => {

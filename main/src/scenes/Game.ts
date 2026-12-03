@@ -1,6 +1,6 @@
 import { LayoutContainer } from "@pixi/layout/components";
 import "@pixi/layout";
-import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
+import { Assets, Container, Graphics, Sprite, Text, Ticker } from "pixi.js";
 import { GameSprite } from "../ui/GameSprite";
 import { ASSETS} from "../config/assets";
 import { Tetromino } from "../game/Tetromino";
@@ -17,26 +17,26 @@ export class Game extends Container {
   WINDOW_WIDTH: number;
   WINDOW_HEIGHT: number;
 
-  bag: Tetromino[] //this is a queue
+  bag: Tetromino[] = [] //this is a queue
   baseGravity: number
   gravityInterval: number
-  elapsed: number;
-  groundedInterval: number;
+  elapsed: number = 0;
+  groundedInterval: number = 0;
   gameState: GameState
   grid: Grid
   cellSize: number
-  keyListener: (event: KeyboardEvent) => void
+  keyListener?: (event: KeyboardEvent) => void
 
-  current_block: Tetromino;
-  next_block: Tetromino;
-  scoreText: Text
-  next_view: Container
-  pauseButton: HoverScaleButton
-  settingsButton: HoverScaleButton
-  pauseOverlay: Graphics
-  gameOverModal: GameOverModal
+  current_block!: Tetromino;
+  next_block!: Tetromino;
+  scoreText!: Text
+  next_view!: Container
+  pauseButton!: HoverScaleButton
+  settingsButton!: HoverScaleButton
+  pauseOverlay!: Graphics
+  gameOverModal!: GameOverModal
   isBlinking: boolean
-  hardDropped: boolean
+  hardDropped: boolean = false
 
 
   constructor() {
@@ -85,7 +85,7 @@ export class Game extends Container {
 
   }
 
-  updateScore(newScore) {
+  updateScore(newScore: number) {
     SCORE_MANAGER.setCurrentScore(newScore)
     this.scoreText.text = newScore
   }
@@ -185,7 +185,7 @@ export class Game extends Container {
   }
 
 
-  loadSprite(name) {
+  loadSprite(name: string) {
     return new GameSprite(Assets.get(name));
   }
 
@@ -375,7 +375,7 @@ export class Game extends Container {
 
 
 
-  async gameLoop(ticker) {
+  async gameLoop(ticker: Ticker) {
     if (this.gameState != "PLAYING") return
     this.increaseDifficulty()
 
