@@ -11,8 +11,6 @@ import { ScoreManager } from "./game/ScoreManager";
 const WINDOW_WIDTH = window.innerWidth;
 const WINDOW_HEIGHT = window.innerHeight;
 
-export const SOUND_MANAGER = new SoundManager()
-export const SCORE_MANAGER = new ScoreManager()
 
 const app = new Application()
 await app.init({
@@ -29,6 +27,10 @@ document.body.appendChild(app.canvas)
 // Show loading screen immediately while assets download
 const loadingScreen = new LoadingScreen();
 app.stage.addChild(loadingScreen);
+
+
+export const SOUND_MANAGER = new SoundManager()
+export const SCORE_MANAGER = new ScoreManager()
 
 await load_assets((progress) => {
     loadingScreen.setProgress(progress);
