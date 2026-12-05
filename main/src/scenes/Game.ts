@@ -20,6 +20,7 @@ export class Game extends Container {
   bag: Tetromino[] = [] //this is a queue
   baseGravity: number
   gravityInterval: number
+  lockDelay: number = 500
   elapsed: number = 0;
   groundedInterval: number = 0;
   gameState: GameState
@@ -48,8 +49,9 @@ export class Game extends Container {
     this.height = this.WINDOW_WIDTH
 
     this.gameState = "PLAYING"
-    this.baseGravity = 850
+    this.baseGravity = 600
     this.gravityInterval = this.baseGravity
+    this.lockDelay = 500
 
     let gridHeight = this.WINDOW_HEIGHT * 0.90
     let gridWidth = gridHeight / 2
@@ -366,11 +368,12 @@ export class Game extends Container {
   }
 
   increaseDifficulty(){
-    let DIFFICULTY = 0.20 // difficulty increases, as this number increases
-    let POINTS_PER_LEVEL = 1000 //level changes after this number
+    const DIFFICULTY = 0.24 // difficulty increases as this number increases
+    const POINTS_PER_LEVEL = 500 // level changes after this number
 
-    let level = Math.floor(SCORE_MANAGER.getCurrentScore()/POINTS_PER_LEVEL)
-    this.gravityInterval = Math.floor(((1-DIFFICULTY)**level)*this.baseGravity)
+    const level = Math.floor(SCORE_MANAGER.getCurrentScore() / POINTS_PER_LEVEL)
+    this.gravityInterval = Math.max(85, Math.floor(((1 - DIFFICULTY) ** level) * this.baseGravity))
+    this.lockDelay = Math.max(300, 500 - level * 25)
   }
 
 
@@ -401,7 +404,7 @@ export class Game extends Container {
       this.groundedInterval += ticker.deltaMS
 
 
-      if (this.groundedInterval >= 700 || this.hardDropped) {
+      if (this.groundedInterval >= this.lockDelay || this.hardDropped) {
         this.gameState = "ANIMATING"
         let rowsCleared = await this.grid.placeBlock(this.current_block)
         SOUND_MANAGER.playPlaceEffect()

@@ -1,4 +1,7 @@
+import { inject } from "@vercel/analytics";
 import { Application, Ticker } from "pixi.js";
+
+inject();
 import { Menu } from "./scenes/Menu";
 import { LoadingScreen } from "./scenes/LoadingScreen";
 import { load_assets } from "./config/assets";
