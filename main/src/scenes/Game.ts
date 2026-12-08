@@ -126,16 +126,16 @@ export class Game extends Container {
       this.scoreView.scale.set(0.68)
       this.scoreView.position.set(14, 32)
 
-      this.next_view.scale.set(0.46)
-      this.next_view.position.set(170, 22)
-
       this.hold_view.scale.set(0.46)
-      this.hold_view.position.set(288, 28)
+      this.hold_view.position.set(170, 28)
+
+      this.next_view.scale.set(0.46)
+      this.next_view.position.set(276, 22)
 
       this.buttonsContainer.scale.set(0.68)
       this.buttonsContainer.position.set(394, 38)
 
-      this.portraitHud.addChild(this.scoreView, this.next_view, this.hold_view, this.buttonsContainer)
+      this.portraitHud.addChild(this.scoreView, this.hold_view, this.next_view, this.buttonsContainer)
     } else {
       this.grid.x = (DESIGN_WIDTH - this.grid.width) / 2
       this.grid.y = (DESIGN_HEIGHT - this.grid.height) / 2
@@ -145,18 +145,18 @@ export class Game extends Container {
       this.leftColumn.visible = true
       this.rightColumn.visible = true
 
-      // Restore desktop HUD layout (HOLD on top, NEXT below)
+      // Restore desktop HUD layout (NEXT on top, HOLD below)
       this.scoreView.scale.set(1)
       this.scoreView.setSize(210, 110)
-      this.hold_view.scale.set(1)
-      this.hold_view.position.set(20, 0)
       this.next_view.scale.set(1)
-      this.next_view.position.set(0, 180)
+      this.next_view.position.set(0, 0)
+      this.hold_view.scale.set(1)
+      this.hold_view.position.set(20, 225)
       this.buttonsContainer.scale.set(1)
       this.buttonsContainer.position.set(0, 0)
 
       this.leftColumn.addChild(this.scoreView, this.buttonsContainer)
-      this.rightColumn.addChild(this.hold_view, this.next_view)
+      this.rightColumn.addChild(this.next_view, this.hold_view)
       this.leftColumn.x = (this.grid.x - 300) - 30
       this.leftColumn.y = this.grid.y + 60
       this.rightColumn.x = this.grid.x + this.grid.width + 20
@@ -592,10 +592,10 @@ export class Game extends Container {
     this.scoreText.position.set(score_view.texture.width / 2, score_view.texture.height * 0.65)
     score_view.addChild(this.scoreText)
 
-    this.hold_view.position.set(20, 0)
-    this.next_view.position.set(0, 180)
+    this.next_view.position.set(0, 0)
+    this.hold_view.position.set(20, 225)
     left_column.addChild(tetris_logo, score_view, buttons)
-    right_column.addChild(this.hold_view, this.next_view)
+    right_column.addChild(this.next_view, this.hold_view)
 
 
     this.pauseButton = new HoverScaleButton(this.loadSprite(ASSETS.PAUSE_BTN), async () => { this.handlePause() })
