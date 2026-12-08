@@ -1,4 +1,4 @@
-import { Assets, Container, Sprite } from "pixi.js";
+import { Assets, Container, Graphics, Sprite } from "pixi.js";
 import { ASSETS } from "../config/assets";
 import type { Tetromino } from "./Tetromino";
 import { animateLineClear, createBlockSprite } from "../utils/Util";
@@ -11,6 +11,7 @@ export class Grid extends Container {
   readonly GRID_ROW: number = 20;
   CELL_SIZE: number = 0;
   gridArray: (Container | 0)[][] = [];
+  ghostContainer: Container = new Container();
 
   constructor(gridwidth: number, gridHeight: number) {
     super();
@@ -69,14 +70,56 @@ export class Grid extends Container {
 
   }
 
-  showGhostPiece(_block: Tetromino) {
+  clearGhostPiece() {
+    for (const child of this.ghostContainer.removeChildren()) {
+      child.destroy();
+    }
+  }
 
+  showGhostPiece(block: Tetromino) {
+    this.clearGhostPiece();
 
+    let ghostRow = block.row;
+    while (block.canPlace(ghostRow + 1, block.col)) {
+      ghostRow++;
+    }
+
+    // Hide ghost when the piece is already grounded at its landing spot
+    if (ghostRow === block.row) return;
+
+    for (let r = 0; r < block.shape.length; r++) {
+      for (let c = 0; c < block.shape[r].length; c++) {
+        if (block.shape[r][c] === 0) continue;
+
+        const boardRow = ghostRow + r;
+        const boardCol = block.col + c;
+        if (boardRow < 0) continue;
+
+        const x = boardCol * this.CELL_SIZE;
+        const y = boardRow * this.CELL_SIZE;
+
+        const ghostSprite = new Sprite(Assets.get(block.color));
+        ghostSprite.width = this.CELL_SIZE;
+        ghostSprite.height = this.CELL_SIZE;
+        ghostSprite.alpha = 0.25;
+        ghostSprite.position.set(x, y);
+
+        const outline = new Graphics()
+          .rect(x, y, this.CELL_SIZE, this.CELL_SIZE)
+          .stroke({ width: 2, color: 0x1c1c1c, alpha: 0.55 });
+
+        this.ghostContainer.addChild(ghostSprite, outline);
+      }
+    }
+
+    // Ensure ghostContainer stays attached above the grid background
+    this.addChild(this.ghostContainer);
   }
 
 
 
   async placeBlock(block: Tetromino) {
+    this.clearGhostPiece()
     let shape = block.shape
 
     // X and Y on grid, not on on screen
@@ -125,6 +168,7 @@ export class Grid extends Container {
   }
 
   reset() {
+    this.clearGhostPiece()
     this.initGridArray()
     if (this.children.length > 1) {
       this.removeChildren(1) //clearing all the blocks

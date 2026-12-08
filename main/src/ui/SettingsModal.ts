@@ -76,7 +76,7 @@ export class SettingsModal extends Modal {
         }
 
         const hint = new Text({
-            text: "← → Move   •   ↑ Rotate   •   (Space) Drop",
+            text: "← → Move  •  ↑ Rotate  •  Space Drop  •  C Hold",
             style: { fontFamily: FONT, fontSize: 13, fill: "#66625c" },
         });
         hint.anchor.set(0.5);

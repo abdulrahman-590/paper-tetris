@@ -18,7 +18,7 @@ export class SoundManager {
         this.music = new Audio("https://raw.githubusercontent.com/abdulrahman-590/paper-tetris/main/tetris_bgm.wav")
         this.music.load()
         this.music.loop = true
-        this.music.volume = 0.4
+        this.music.volume = 0.8
 
         // yea yea, ik list and loop wouldve been better
         // BUT I like it dis way, cry more [evil laugh]

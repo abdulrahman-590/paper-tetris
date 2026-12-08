@@ -1,6 +1,7 @@
 import { Assets, Container, Sprite, Text } from "pixi.js";
 import { ASSETS } from "../config/assets";
 import { SOUND_MANAGER } from "../main";
+import { DESIGN_HEIGHT, DESIGN_WIDTH, fitToScreen, isPortraitScreen } from "../utils/Responsive";
 import gsap from "gsap";
 
 export interface MenuButton extends Sprite {
@@ -16,30 +17,30 @@ export class Menu extends Container {
     hScoreText: Text;
     onPlay?: () => void;
     onSettings?: () => void;
+    private bg: Sprite;
+    private menuContainer: Container;
     private _keyListener?: (event: KeyboardEvent) => void;
+    private _resizeListener?: () => void;
 
     constructor(onPlay?: () => void, onSettings?: () => void) {
         super();
         this.onPlay = onPlay;
         this.onSettings = onSettings;
 
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
-        const centerX = screenWidth / 2;
+        const centerX = DESIGN_WIDTH / 2;
 
-        // 1. Background
-        const bg = new Sprite(Assets.get(ASSETS.GAMEPLAY_BG));
-        bg.width = screenWidth;
-        bg.height = screenHeight;
-        this.addChild(bg);
+        // 1. Background (always covers full viewport)
+        this.bg = new Sprite(Assets.get(ASSETS.GAMEPLAY_BG));
+        this.addChild(this.bg);
 
-        // 2. Menu Content Container
-        const menuContainer = new Container();
-        this.addChild(menuContainer);
+        // 2. Menu Content Container (designed in 1280x720 virtual space, scaled to fit any screen)
+        this.menuContainer = new Container();
+        this.addChild(this.menuContainer);
+        const menuContainer = this.menuContainer;
 
-        // Dimensions (proportional to reference layout)
-        const logoWidth = Math.min(screenWidth * 0.50, 740);
-        const logoHeight = logoWidth / 3; // Exact 3:1 aspect ratio (2364x788)
+        // Dimensions (proportional to reference layout in 1280x720 space)
+        const logoWidth = 640;
+        const logoHeight = logoWidth / 3; // Exact 3:1 aspect ratio
 
         const btnWidth = 275;
         const playHeight = 60;
@@ -49,7 +50,7 @@ export class Menu extends Container {
         const hScoreHeight = 103;
 
         // Vertical positions (logo anchored near top, controls spaced below)
-        const logoY = Math.max(logoHeight / 2 + 20, screenHeight * 0.21);
+        const logoY = Math.max(logoHeight / 2 + 20, DESIGN_HEIGHT * 0.21);
         const playY = logoY + logoHeight / 2 + 45 + playHeight / 2;
         const settingsY = playY + playHeight / 2 + 22 + settingsHeight / 2;
         const highScoreY = settingsY + settingsHeight / 2 + 38 + hScoreHeight / 2;
@@ -194,8 +195,31 @@ export class Menu extends Container {
         };
         window.addEventListener("keydown", this._keyListener);
 
-        // Initial selection state
+        // Initial selection state & responsive layout
         this.updateSelection(false);
+        this.resize();
+        this._resizeListener = () => this.resize();
+        window.addEventListener("resize", this._resizeListener);
+    }
+
+    resize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.bg.width = w;
+        this.bg.height = h;
+
+        if (isPortraitScreen(w, h)) {
+            // Focus on the central 700px column so logo & buttons fill phone screens nicely
+            const portraitDesignW = 700;
+            const scale = Math.min(w / portraitDesignW, h / DESIGN_HEIGHT);
+            this.menuContainer.scale.set(scale);
+            this.menuContainer.position.set(
+                w / 2 - (DESIGN_WIDTH / 2) * scale,
+                (h - DESIGN_HEIGHT * scale) / 2
+            );
+        } else {
+            fitToScreen(this.menuContainer, w, h);
+        }
     }
 
     updateSelection(animate: boolean = true) {
@@ -269,6 +293,9 @@ export class Menu extends Container {
     destroy(options?: any) {
         if (this._keyListener) {
             window.removeEventListener("keydown", this._keyListener);
+        }
+        if (this._resizeListener) {
+            window.removeEventListener("resize", this._resizeListener);
         }
         super.destroy(options);
     }

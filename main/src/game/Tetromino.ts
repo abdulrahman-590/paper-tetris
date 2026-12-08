@@ -6,6 +6,7 @@ export class Tetromino extends Container{
     static cellSize: number;
     static grid: Grid;
     shape: number[][];
+    initialShape: number[][];
     color: string; 
     col: number = 3
     row: number = 0
@@ -13,7 +14,8 @@ export class Tetromino extends Container{
     
     constructor(shape: number[][], color:string){
         super();
-        this.shape = shape
+        this.initialShape = shape.map(row => [...row])
+        this.shape = shape.map(row => [...row])
         this.color = color
 
         this.draw()
